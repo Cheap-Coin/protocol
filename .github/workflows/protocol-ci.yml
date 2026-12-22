@@ -1,4 +1,4 @@
-name: Protocol CI
+name: Launch records
 
 on:
   pull_request:
@@ -9,32 +9,40 @@ permissions:
   contents: read
 
 concurrency:
-  group: protocol-ci-${{ github.ref }}
+  group: launch-records-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  # Branch protection requires a check with this name. Change both together.
   typescript-clients:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 5
     steps:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Install pnpm
-        uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
-        with:
-          version: 11.3.0
-
       - name: Install Node.js
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24.13.0
-          cache: pnpm
+          node-version: 24.24.0
 
-      - name: Install locked dependencies
-        run: pnpm install --frozen-lockfile
+      - name: Test the checker
+        run: node --test "scripts/*.test.mjs"
 
-      - name: Build and verify generated clients and manifests
-        run: pnpm check
+      - name: Make sure published records stay as they are
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --quiet --depth=1 origin "$BASE"
+          changed=$(git diff --name-status --no-renames --diff-filter=a "$BASE" HEAD -- 'releases/*.json')
+          if [ -n "$changed" ]; then
+            echo "$changed"
+            echo "Add a new record instead of changing or removing a published one."
+            exit 1
+          fi
+
+      - name: Compare the published records with Solana
+        run: node scripts/release.mjs verify

@@ -1,4 +1,6 @@
 node_modules/
+# There are no packages here. An old local install can bring this file back.
+pnpm-lock.yaml
 .pnpm-store/
 dist/
 coverage/

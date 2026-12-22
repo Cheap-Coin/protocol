@@ -1,24 +1,24 @@
+# This repository has no packages to update, only the GitHub Actions below.
+# Pull requests for new versions are off (limit 0). A higher limit turns them on. Security updates have a limit of their own.
+# GitHub pauses Dependabot if nobody merges or closes one of its pull requests for 90 days.
 version: 2
 updates:
-  - package-ecosystem: npm
-    directory: /
-    schedule:
-      interval: weekly
-      day: monday
-      time: "09:00"
-      timezone: America/New_York
-    open-pull-requests-limit: 10
-    groups:
-      production-dependencies:
-        dependency-type: production
-      development-dependencies:
-        dependency-type: development
-
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
-      day: monday
-      time: "09:30"
+      interval: quarterly
+      time: "09:00"
       timezone: America/New_York
-    open-pull-requests-limit: 10
+    cooldown:
+      # Skip releases younger than a week. This never delays security updates.
+      default-days: 7
+    open-pull-requests-limit: 0
+    groups:
+      actions-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
+      actions-quarterly:
+        applies-to: version-updates
+        patterns:
+          - "*"

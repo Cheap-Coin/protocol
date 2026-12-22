@@ -1,10 +1,2 @@
-# Initial sole maintainer. Add an independent reviewer before mainnet.
-* @Neros0
-
-/packages/protocol/ @Neros0
-/.github/ @Neros0
-/deployments/ @Neros0
-/docs/ @Neros0
-/package.json @Neros0
-/pnpm-lock.yaml @Neros0
-/SECURITY.md @Neros0
+# One maintainer for now. Add an independent reviewer before the first mainnet record.
+* @RevanTheDev
